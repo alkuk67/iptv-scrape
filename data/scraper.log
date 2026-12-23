@@ -4738,3 +4738,6 @@
 23:44:54 [INFO]   Total: 327 channels from 7 sources
 23:44:54 [INFO]   Saved to /home/runner/work/iptv-scrape/iptv-scrape/data/channels_all.json
 23:44:54 [INFO] Skipping probe (CI mode)
+23:58:05 [INFO]   Total sources found: 12
+23:58:05 [INFO]   Hotel sources (survival_days > 0): 0
+23:58:05 [INFO]   No hotel sources found. Exiting.
