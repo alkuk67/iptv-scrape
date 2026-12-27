@@ -6,15 +6,24 @@ on:
     - cron: '0 19 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: iptv-scrape
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+          cache: 'pip'
 
       - name: Install deps
         run: pip install -r requirements.txt
@@ -23,13 +32,19 @@ jobs:
         run: playwright install --with-deps chromium
 
       - name: Run scraper (skip probe, no UDP reachability on GitHub)
-        run: python src/scrape_multicast.py --skip-probe
+        run: >
+          python src/scrape_multicast.py
+          --skip-probe
+          --max-list-pages 5
+          --max-pages-per-source 10
+          --cache-days 7
+          --max-total-secs 1200
 
       - name: Commit and push updated data
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add data/
+          git add data/*.json
           git diff --cached --quiet || git commit -m "update iptv data [skip ci]"
           git push
 
